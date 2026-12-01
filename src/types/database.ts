@@ -1041,7 +1041,7 @@ export type Database = {
           p_uuid: string;
           p_make: string;
           p_model: string;
-          p_year: number;
+          p_year: number | null;
           p_vin?: string | null;
         };
         Returns: Json;
@@ -1050,7 +1050,7 @@ export type Database = {
         Args: {
           p_make: string;
           p_model: string;
-          p_year: number;
+          p_year: number | null;
           p_vin?: string | null;
         };
         Returns: Json;

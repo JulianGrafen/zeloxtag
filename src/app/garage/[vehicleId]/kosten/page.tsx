@@ -4,6 +4,7 @@ import { VehicleOperatingCostOverviewView } from "@/components/operating-costs/v
 import { requireVehicleSurfaceOwner } from "@/lib/auth/require-vehicle-access";
 import { resolveOperatingCostsForVehicle } from "@/lib/vehicles/load-operating-costs";
 import { scopeFromGarageRoute } from "@/lib/vehicle-surface/paths";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface OperatingCostsPageProps {
   params: Promise<{ vehicleId: string }>;
@@ -30,7 +31,7 @@ export default async function VehicleOperatingCostsPage({
     vehicle.id,
     Boolean(isDemoShowcase),
   );
-  const vehicleModel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleModel = formatVehicleTitle(vehicle, { separator: " · " });
 
   return (
     <VehicleOperatingCostOverviewView

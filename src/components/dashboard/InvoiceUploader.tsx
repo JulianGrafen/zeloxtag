@@ -477,6 +477,7 @@ export function InvoiceUploader({
           ? ""
           : String(values.mileageKm),
       );
+      formData.set("vehicleVin", fields.vehicleVin ?? "");
       formData.set("pageCount", String(pageCount || 1));
       formData.set(
         "approvalFields",

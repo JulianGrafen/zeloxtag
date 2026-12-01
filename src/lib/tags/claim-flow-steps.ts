@@ -1,35 +1,23 @@
+import {
+  ONBOARDING_VEHICLE_STEP_IDS,
+  type OnboardingStepId,
+} from "@/config/onboarding-steps.config";
+
 /**
  * Onboarding wizard steps. Kept short on purpose — every extra screen loses
  * owners. Oil interval uses defaults (editable later in Fahrzeugdaten).
  *
- * - `makeModel`: Marke, Modell, Baujahr, VIN
- * - `vehiclePhoto`: „Look & Sound“ — Fahrzeugfoto + optionaler Soundcheck
- * - `power`: Leistung, Fahrwerte, Antrieb, Kraftstoff
+ * Step order, required/skip flags and field labels live in
+ * `src/config/onboarding-steps.config.ts` (single source of truth).
  */
-export type ClaimWizardStep =
-  | "intro"
-  | "painPoint"
-  | "makeModel"
-  | "vehiclePhoto"
-  | "power"
-  | "buildPersonality"
-  | "preferences"
-  | "profileName"
-  | "account";
+export type ClaimWizardStep = "intro" | OnboardingStepId;
 
 export type ClaimWizardFlowOptions = {
   needsAccount: boolean;
   includeProfileName: boolean;
 };
 
-const VEHICLE_STEPS: ClaimWizardStep[] = [
-  "painPoint",
-  "makeModel",
-  "vehiclePhoto",
-  "power",
-  "buildPersonality",
-  "preferences",
-];
+const VEHICLE_STEPS: readonly ClaimWizardStep[] = ONBOARDING_VEHICLE_STEP_IDS;
 
 export function claimWizardOrderedSteps(
   options: ClaimWizardFlowOptions,

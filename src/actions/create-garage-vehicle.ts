@@ -10,6 +10,7 @@ import {
 } from "@/lib/security/rate-limit";
 import { garageDashboardTourHref } from "@/lib/onboarding/dashboard-tour";
 import { setPendingDashboardTour } from "@/lib/onboarding/pending-dashboard-tour";
+import { parseOptionalVehicleYear } from "@/lib/vehicles/optional-vehicle-year";
 
 export type CreateGarageVehicleResult =
   | { status: "error"; message: string }
@@ -18,6 +19,7 @@ export type CreateGarageVehicleResult =
 export async function createGarageVehicleAction(input: {
   make: string;
   model: string;
+  /** Empty string = Baujahr übersprungen → null. */
   year: string;
   vin?: string;
 }): Promise<CreateGarageVehicleResult> {
@@ -36,11 +38,13 @@ export async function createGarageVehicleAction(input: {
     };
   }
 
-  const year = Number.parseInt(input.year, 10);
-  if (!Number.isFinite(year) || year < 1900 || year > 2100) {
+  let year: number | null;
+  try {
+    year = parseOptionalVehicleYear(input.year);
+  } catch (error) {
     return {
       status: "error",
-      message: "Baujahr muss zwischen 1900 und 2100 liegen.",
+      message: error instanceof Error ? error.message : "Ungültiges Baujahr.",
     };
   }
 

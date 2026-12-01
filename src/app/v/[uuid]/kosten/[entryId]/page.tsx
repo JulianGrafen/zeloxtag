@@ -5,6 +5,7 @@ import { OperatingCostEntryEditView } from "@/components/operating-costs/operati
 import { requireTagOwner } from "@/lib/auth/require-tag-access";
 import { operatingCostToFormInput } from "@/lib/vehicles/operating-costs/entry-form-state";
 import { listOperatingCostsForVehicle } from "@/lib/vehicles/load-operating-costs";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface OperatingCostEntryEditPageProps {
   params: Promise<{ uuid: string; entryId: string }>;
@@ -37,7 +38,7 @@ export default async function VehicleOperatingCostEntryEditPage({
     notFound();
   }
 
-  const vehicleLabel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleLabel = formatVehicleTitle(vehicle, { separator: " · " });
 
   return (
     <OperatingCostEntryEditView

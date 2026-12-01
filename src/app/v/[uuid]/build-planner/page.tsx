@@ -5,6 +5,7 @@ import { loadBuildPlannerPageData } from "@/lib/build-planner/load-build-planner
 import { requireVehicleSurfaceOwner } from "@/lib/auth/require-vehicle-access";
 import { userHasActiveMembership } from "@/lib/billing/membership-store";
 import { isDemoActiveTag } from "@/lib/tags/demo-showcase";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface TagBuildPlannerPageProps {
   params: Promise<{ uuid: string }>;
@@ -49,7 +50,7 @@ export default async function TagBuildPlannerPage({
       : await loadBuildPlannerPageData(vehicle.id, result.documents);
 
   const membershipActive = await userHasActiveMembership(vehicle.user_id);
-  const vehicleModel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleModel = formatVehicleTitle(vehicle, { separator: " · " });
 
   return (
     <BuildPlannerClient

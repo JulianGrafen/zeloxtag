@@ -10,7 +10,7 @@ import { parseHardwareRpcResult } from "./rpc-result";
 export type CreateGarageVehicleInput = {
   make: string;
   model: string;
-  year: number;
+  year: number | null;
   vin?: string | null;
 };
 

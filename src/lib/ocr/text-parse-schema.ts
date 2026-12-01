@@ -14,6 +14,7 @@ import {
   isHtmlDebrisLabel,
   stripHtmlTags,
 } from "@/lib/ocr/normalize-ocr-markdown";
+import { isPlausibleVin, normalizeVin } from "@/lib/validations/vin";
 
 /** Categories returned by text-only LLM extraction (hybrid OCR). */
 export const INVOICE_TEXT_PARSE_CATEGORIES = [
@@ -106,7 +107,23 @@ export const invoiceTextParseSchema = z.object({
     if (n === null) return null;
     return Math.round(n);
   }, z.number().int().nonnegative().max(9_999_999).nullable()),
+  /**
+   * FIN/VIN printed on the invoice (ISO 3779 checked). Used to auto-fill the
+   * vehicle when the owner skipped the VIN in onboarding. Optional so older
+   * payloads and non-invoice flows stay valid.
+   */
+  vehicleVin: z.preprocess(
+    (value) => sanitizeScannedVin(value),
+    z.string().length(17).nullable().optional(),
+  ),
 });
+
+/** Keep only checksum-valid 17-char VINs — OCR noise must never reach the vehicle. */
+export function sanitizeScannedVin(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const vin = normalizeVin(value);
+  return isPlausibleVin(vin) ? vin : null;
+}
 
 export type InvoiceTextParseResult = z.infer<typeof invoiceTextParseSchema>;
 
@@ -132,6 +149,7 @@ const INVOICE_TEXT_PARSE_JSON_SCHEMA_BASE = {
       "manufacturer",
       "invoiceNumber",
       "mileageKm",
+      "vehicleVin",
     ],
     properties: {
       vendor: {
@@ -226,6 +244,11 @@ const INVOICE_TEXT_PARSE_JSON_SCHEMA_BASE = {
         type: ["integer", "null"],
         description:
           "Invoice only: odometer reading as integer km (e.g. 67210). Required when labels like Kilometerstand, km-Stand, Tachostand, or values like '67.210 km' appear. Strip thousand separators. Null if absent or for ABE/TÜV.",
+      },
+      vehicleVin: {
+        type: ["string", "null"],
+        description:
+          "Fahrzeug-Identifizierungsnummer (FIN/VIN, exactly 17 characters) printed on the document, e.g. near 'FIN', 'Fahrgestell-Nr.', 'VIN'. Copy verbatim without spaces. Null if absent or not fully legible.",
       },
     },
   },
@@ -422,6 +445,7 @@ export function normalizeTextParseResult(
     manufacturer: fields.manufacturer?.trim().slice(0, 120) || null,
     invoiceNumber: fields.invoiceNumber?.trim().slice(0, 80) || null,
     mileageKm: normalizeMileageKm(fields.mileageKm),
+    vehicleVin: sanitizeScannedVin(fields.vehicleVin),
   };
 }
 

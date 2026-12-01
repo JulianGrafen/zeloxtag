@@ -15,6 +15,7 @@ import {
   publicClientMessage,
 } from "@/lib/security/public-error";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { parseOptionalVehicleYear } from "@/lib/vehicles/optional-vehicle-year";
 import { createClient } from "@/lib/supabase/server";
 import { completeClaimForOwner } from "@/lib/tags/complete-claim-for-owner";
 import { completePendingClaimForUser } from "@/lib/tags/complete-pending-claim";
@@ -70,7 +71,7 @@ function normalizeClaimInput(input: ClaimTagInput): NormalizedClaim {
   const tagUuid = input.tagUuid.trim();
   const make = input.make.trim();
   const model = input.model.trim();
-  const year = Number.parseInt(input.year, 10);
+  const year = parseOptionalVehicleYear(input.year);
   const email = (input.email ?? "").trim().toLowerCase();
   const name = input.name?.trim() || null;
   const password = input.password?.trim() || null;
@@ -78,9 +79,6 @@ function normalizeClaimInput(input: ClaimTagInput): NormalizedClaim {
   if (!tagUuid) throw new Error("Tag-UUID fehlt.");
   if (!make) throw new Error("Marke ist erforderlich.");
   if (!model) throw new Error("Modell ist erforderlich.");
-  if (!Number.isFinite(year) || year < 1900 || year > 2100) {
-    throw new Error("Baujahr muss zwischen 1900 und 2100 liegen.");
-  }
 
   return {
     tagUuid,

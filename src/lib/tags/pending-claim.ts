@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/pending-signup-user-metadata";
 import { setPendingDashboardTour } from "@/lib/onboarding/pending-dashboard-tour";
 import type { ClaimTechSpecs } from "@/lib/tags/claim-tech-specs";
+import { isOptionalVehicleYear } from "@/lib/vehicles/optional-vehicle-year";
 
 export const PENDING_CLAIM_COOKIE = "zt_pending_claim";
 
@@ -15,7 +16,8 @@ export type PendingClaim = {
   tagUuid: string;
   make: string;
   model: string;
-  year: number;
+  /** null = Baujahr im Onboarding übersprungen. */
+  year: number | null;
   vin: string | null;
   email: string;
   name: string | null;
@@ -124,7 +126,7 @@ export async function getPendingClaim(): Promise<PendingClaim | null> {
       typeof parsed.tagUuid !== "string" ||
       typeof parsed.make !== "string" ||
       typeof parsed.model !== "string" ||
-      typeof parsed.year !== "number" ||
+      !isOptionalVehicleYear(parsed.year) ||
       typeof parsed.email !== "string" ||
       !(parsed.vin === null || typeof parsed.vin === "string") ||
       !(parsed.name === null || typeof parsed.name === "string")

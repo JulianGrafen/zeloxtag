@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { FuelManualEntryView } from "@/components/operating-costs/fuel-manual-entry-view";
 import { requireVehicleSurfaceOwner } from "@/lib/auth/require-vehicle-access";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface FuelManualEntryPageProps {
   params: Promise<{ vehicleId: string }>;
@@ -29,7 +30,7 @@ export default async function VehicleFuelManualEntryPage({
   }
 
   const vehicle = result.vehicle!;
-  const vehicleLabel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleLabel = formatVehicleTitle(vehicle, { separator: " · " });
 
   return (
     <FuelManualEntryView

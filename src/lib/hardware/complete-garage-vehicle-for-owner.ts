@@ -32,13 +32,16 @@ export async function completeGarageVehicleForOwner(
 
   const supabase = await createClient();
 
-  const { data: existingVehicle } = await supabase
+  const existingQuery = supabase
     .from("vehicles")
     .select("id")
     .eq("user_id", ownerUserId)
     .eq("make", payload.make.trim())
-    .eq("model", payload.model.trim())
-    .eq("year", payload.year)
+    .eq("model", payload.model.trim());
+  // Skipped Baujahr is stored as NULL — `.eq(null)` would never match.
+  const { data: existingVehicle } = await (payload.year === null
+    ? existingQuery.is("year", null)
+    : existingQuery.eq("year", payload.year))
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();

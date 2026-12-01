@@ -6,6 +6,7 @@ import { FuelManualEntryView } from "@/components/operating-costs/fuel-manual-en
 import { requireVehicleSurfaceOwner } from "@/lib/auth/require-vehicle-access";
 import { fuelOperatingCostToFormState } from "@/lib/vehicles/operating-costs/fuel-entry-form-state";
 import { listOperatingCostsForVehicle } from "@/lib/vehicles/load-operating-costs";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface FuelEntryEditPageProps {
   params: Promise<{ vehicleId: string; entryId: string }>;
@@ -40,7 +41,7 @@ export default async function VehicleFuelEntryEditPage({
     notFound();
   }
 
-  const vehicleLabel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleLabel = formatVehicleTitle(vehicle, { separator: " · " });
 
   return (
     <FuelManualEntryView

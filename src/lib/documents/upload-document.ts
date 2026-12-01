@@ -64,9 +64,17 @@ import {
   UPLOAD_PART_CATEGORY_MAX,
   uploadDocumentMetaSchema,
 } from "./upload-schema";
+import { enrichVehicleFromScan } from "@/lib/vehicles/enrich-vehicle-from-scan";
 
 export type UploadDocumentResult =
-  | { status: "uploaded"; document: Document; tagUuid: string; freeScanConsumed?: boolean }
+  | {
+      status: "uploaded";
+      document: Document;
+      tagUuid: string;
+      freeScanConsumed?: boolean;
+      /** VIN auto-filled from the scan (owner had skipped it in onboarding). */
+      vehicleVinFilled?: string;
+    }
   | {
       status: "duplicate";
       document: Document;
@@ -575,6 +583,14 @@ export async function uploadDocument(
     };
   }
 
+  const enrichment = await enrichVehicleFromScan({
+    supabase,
+    vehicleId,
+    ownerUserId,
+    isOwner: writeAccess.isOwner,
+    scannedVin: meta.vehicleVin,
+  });
+
   await revalidateAfterDocumentUpload(vehicleId);
 
   let freeScanConsumed = false;
@@ -594,5 +610,11 @@ export async function uploadDocument(
     triggerFirstScanOfferEmail(ownerUserId);
   }
 
-  return { status: "uploaded", document, tagUuid, freeScanConsumed };
+  return {
+    status: "uploaded",
+    document,
+    tagUuid,
+    freeScanConsumed,
+    ...(enrichment.vinFilled ? { vehicleVinFilled: enrichment.vinFilled } : {}),
+  };
 }

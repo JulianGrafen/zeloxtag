@@ -670,6 +670,7 @@ export function InvoiceUploadWizard({
           ? ""
           : String(fields.mileageKm),
       );
+      formData.set("vehicleVin", fields.vehicleVin ?? "");
       const pageCount = [
         state.overviewFile,
         state.headerFile,
@@ -696,7 +697,11 @@ export function InvoiceUploadWizard({
           state.uploadFile,
         );
       }
-      showSavedToast();
+      showSavedToast(
+        "vehicleVinFilled" in result && result.vehicleVinFilled
+          ? "Gespeichert · FIN aus Beleg übernommen"
+          : undefined,
+      );
       window.location.assign(href);
     });
   }

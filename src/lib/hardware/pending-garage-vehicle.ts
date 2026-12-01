@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/pending-signup-user-metadata";
 import { setPendingDashboardTour } from "@/lib/onboarding/pending-dashboard-tour";
 import type { ClaimTechSpecs } from "@/lib/tags/claim-tech-specs";
+import { isOptionalVehicleYear } from "@/lib/vehicles/optional-vehicle-year";
 
 export const PENDING_GARAGE_VEHICLE_COOKIE = "zt_pending_garage_vehicle";
 
@@ -14,7 +15,8 @@ export const PENDING_GARAGE_VEHICLE_COOKIE = "zt_pending_garage_vehicle";
 export type PendingGarageVehicle = {
   make: string;
   model: string;
-  year: number;
+  /** null = Baujahr im Onboarding übersprungen. */
+  year: number | null;
   vin: string | null;
   email: string;
   name: string | null;
@@ -120,7 +122,7 @@ export async function getPendingGarageVehicle(): Promise<PendingGarageVehicle | 
     if (
       typeof parsed.make !== "string" ||
       typeof parsed.model !== "string" ||
-      typeof parsed.year !== "number" ||
+      !isOptionalVehicleYear(parsed.year) ||
       typeof parsed.email !== "string" ||
       !(parsed.vin === null || typeof parsed.vin === "string") ||
       !(parsed.name === null || typeof parsed.name === "string")

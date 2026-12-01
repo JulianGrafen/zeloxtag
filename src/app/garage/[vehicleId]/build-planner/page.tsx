@@ -5,6 +5,7 @@ import { loadBuildPlannerPageData } from "@/lib/build-planner/load-build-planner
 import { requireVehicleSurfaceOwner } from "@/lib/auth/require-vehicle-access";
 import { userHasActiveMembership } from "@/lib/billing/membership-store";
 import { scopeFromGarageRoute } from "@/lib/vehicle-surface/paths";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface BuildPlannerPageProps {
   params: Promise<{ vehicleId: string }>;
@@ -43,7 +44,7 @@ export default async function GarageBuildPlannerPage({
   );
 
   const membershipActive = await userHasActiveMembership(vehicle.user_id);
-  const vehicleModel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleModel = formatVehicleTitle(vehicle, { separator: " · " });
 
   return (
     <BuildPlannerClient

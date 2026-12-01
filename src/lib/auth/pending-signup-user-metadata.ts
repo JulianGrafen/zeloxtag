@@ -7,6 +7,7 @@ import {
 } from "@/lib/supabase/admin";
 import type { PendingClaim } from "@/lib/tags/pending-claim";
 import { logServerError } from "@/lib/security/public-error";
+import { isOptionalVehicleYear } from "@/lib/vehicles/optional-vehicle-year";
 
 export const PENDING_GARAGE_VEHICLE_META_KEY = "pending_garage_vehicle";
 export const PENDING_TAG_CLAIM_META_KEY = "pending_tag_claim";
@@ -54,7 +55,7 @@ function isPendingGarageVehicle(value: unknown): value is PendingGarageVehicle {
   return (
     typeof parsed.make === "string" &&
     typeof parsed.model === "string" &&
-    typeof parsed.year === "number" &&
+    isOptionalVehicleYear(parsed.year) &&
     typeof parsed.email === "string" &&
     (parsed.vin === null || typeof parsed.vin === "string") &&
     (parsed.name === null || typeof parsed.name === "string")
@@ -68,7 +69,7 @@ function isPendingClaim(value: unknown): value is PendingClaim {
     typeof parsed.tagUuid === "string" &&
     typeof parsed.make === "string" &&
     typeof parsed.model === "string" &&
-    typeof parsed.year === "number" &&
+    isOptionalVehicleYear(parsed.year) &&
     typeof parsed.email === "string" &&
     (parsed.vin === null || typeof parsed.vin === "string") &&
     (parsed.name === null || typeof parsed.name === "string")

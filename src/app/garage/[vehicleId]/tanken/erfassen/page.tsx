@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { FuelReceiptUploader } from "@/components/operating-costs/fuel-receipt-uploader";
 import { requireVehicleSurfaceOwner } from "@/lib/auth/require-vehicle-access";
 import { loadFuelScanSubscriptionForOwner } from "@/lib/billing/subscription-service";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 interface FuelCapturePageProps {
   params: Promise<{ vehicleId: string }>;
@@ -30,7 +31,7 @@ export default async function VehicleFuelCapturePage({
   }
 
   const vehicle = result.vehicle!;
-  const vehicleLabel = `${vehicle.make} ${vehicle.model} · ${vehicle.year}`;
+  const vehicleLabel = formatVehicleTitle(vehicle, { separator: " · " });
   const fuelScanTier = await loadFuelScanSubscriptionForOwner(vehicle.user_id);
 
   return (

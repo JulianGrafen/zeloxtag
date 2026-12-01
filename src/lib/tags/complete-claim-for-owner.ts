@@ -22,7 +22,7 @@ function claimRpcArgs(claim: PendingClaim) {
     p_uuid: string;
     p_make: string;
     p_model: string;
-    p_year: number;
+    p_year: number | null;
     p_vin?: string;
   } = {
     p_uuid: claim.tagUuid,

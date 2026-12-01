@@ -3,6 +3,7 @@ import {
   isDemoActiveTag,
 } from "@/lib/tags/demo-showcase";
 import { resolveVehicleCatalogImage, resolveVehicleImage } from "@/lib/vehicles/vehicle-image";
+import { formatVehicleTitle } from "@/lib/vehicles/vehicle-display";
 
 export type VehicleHeroDisplay = {
   vehicleImage: string | null;
@@ -59,8 +60,9 @@ export function resolveVehicleHeroDisplay(input: {
     vehicleImageAlt:
       cutout?.alt ??
       catalogCutout?.alt ??
-      vehicle.year != null
-        ? `${vehicleModel} (${vehicle.year})`
-        : vehicleModel,
+      formatVehicleTitle(
+        { make: vehicleModel, year: vehicle.year },
+        { yearInParens: true },
+      ),
   };
 }

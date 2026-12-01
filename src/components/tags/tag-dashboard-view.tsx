@@ -54,6 +54,11 @@ import { vehicleSurfaceHref } from "@/lib/vehicle-surface/paths";
 import type { VehicleSurfaceScope } from "@/lib/vehicle-surface/types";
 
 import { DashboardScanFab } from "./dashboard-scan-fab";
+import {
+  formatVehicleTitle,
+  hasMissingVehicleMasterData,
+  vehicleYearOrNull,
+} from "@/lib/vehicles/vehicle-display";
 
 function dashboardPath(
   scope: VehicleSurfaceScope | undefined,
@@ -266,7 +271,9 @@ export function TagDashboardView({
 
   const data = {
     ownerName: ownerName?.trim() || "Fahrer",
-    vehicleModel: `${vehicleModel} · ${vehicle.year}`,
+    vehicleModel: vehicleYearOrNull(vehicle.year)
+      ? `${vehicleModel} · ${vehicle.year}`
+      : vehicleModel,
     vehicleImage: demoShowcase
       ? DEMO_SHOWCASE_VEHICLE_IMAGE
       : vehicleImageOverride ?? cutout?.src,
@@ -280,7 +287,13 @@ export function TagDashboardView({
       : previewFallbackUrl ?? undefined,
     vehicleImageFrameless:
       demoShowcase || (!hasOwnerSilhouette && Boolean(catalogCutout?.src)),
-    vehicleImageAlt: cutout?.alt ?? catalogCutout?.alt ?? `${vehicleModel} (${vehicle.year})`,
+    vehicleImageAlt:
+      cutout?.alt ??
+      catalogCutout?.alt ??
+      formatVehicleTitle(
+        { make: vehicleModel, year: vehicle.year },
+        { yearInParens: true },
+      ),
     serviceMaintenance,
     nextInspection: deriveNextInspectionFromDocuments(documents),
     showcaseSwipeUnreadLikes,
@@ -462,6 +475,11 @@ export function TagDashboardView({
             filledSpecs > 0
               ? `${filledSpecs} Felder`
               : vinLabel,
+          // Onboarding-skipped master data → subtle prompt to complete it.
+          badge:
+            isOwner && !demoMode && hasMissingVehicleMasterData(vehicle)
+              ? "Ergänzen"
+              : tile.meta?.badge,
         },
       };
     }

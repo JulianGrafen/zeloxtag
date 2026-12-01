@@ -34,6 +34,8 @@ export const uploadDocumentMetaSchema = z
     manufacturer: z.string().trim().max(120).optional().default(""),
     invoiceNumber: z.string().trim().max(UPLOAD_KBA_NUMBER_MAX).optional().default(""),
     mileageKm: z.string().trim().max(32).optional().default(""),
+    /** FIN/VIN detected by the KI-Scan — fills `vehicles.vin` when it was skipped. */
+    vehicleVin: z.string().trim().max(32).optional().default(""),
     pageCount: z.string().trim().max(8).optional().default(""),
     /** JSON string for `documents.approval_fields` (discriminated union). */
     approvalFields: z.string().max(100_000).optional().default(""),
@@ -76,6 +78,7 @@ export function metaFromFormData(formData: FormData): unknown {
     manufacturer: String(formData.get("manufacturer") ?? "").trim(),
     invoiceNumber: String(formData.get("invoiceNumber") ?? "").trim(),
     mileageKm: String(formData.get("mileageKm") ?? "").trim(),
+    vehicleVin: String(formData.get("vehicleVin") ?? "").trim(),
     pageCount: String(formData.get("pageCount") ?? "").trim(),
     approvalFields: String(formData.get("approvalFields") ?? ""),
     date: String(formData.get("date") ?? "").trim(),

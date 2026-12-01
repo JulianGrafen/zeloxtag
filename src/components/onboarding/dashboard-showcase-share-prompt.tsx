@@ -151,7 +151,7 @@ export function DashboardShowcaseSharePrompt({
           ) : null}
 
           <p className="mt-4 text-[0.75rem] leading-relaxed text-[color:var(--vd-muted)]">
-            Die ZeloxTag-App kannst du später unter Konto installieren — kein
+            Die App von Zelox Tag kannst du später unter Konto installieren — kein
             Muss für den Start.
           </p>
 

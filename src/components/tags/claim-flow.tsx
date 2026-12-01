@@ -45,6 +45,11 @@ import {
   storePendingOnboardingEngineSound,
 } from "@/lib/onboarding/pending-onboarding-engine-sound";
 import { ClaimWizardPanel } from "@/components/tags/claim/ClaimWizardPanel";
+import { OnboardingStepFooter } from "@/components/onboarding/onboarding-step-footer";
+import {
+  getOnboardingStep,
+  onboardingFieldLabel,
+} from "@/config/onboarding-steps.config";
 import {
   clearOnboardingVehiclePhotoSkipped,
   clearPendingOnboardingVehiclePhoto,
@@ -91,6 +96,8 @@ export function ClaimFlow({
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [year, setYear] = useState("");
+  /** Baujahr explicitly deferred („später ergänzen“) → submitted as null. */
+  const [yearSkipped, setYearSkipped] = useState(false);
   const [vin, setVin] = useState("");
   const [powerPs, setPowerPs] = useState("");
   const [torqueNm, setTorqueNm] = useState("");
@@ -181,6 +188,42 @@ export function ClaimFlow({
     setStep(previous);
   }
 
+  function skipPainPoint() {
+    setBuildPainPoint(null);
+    advance("makeModel");
+  }
+
+  function skipVehiclePhoto() {
+    setVehiclePhotoFile(null);
+    setVehiclePhotoPreview(null);
+    setEngineSound(null);
+    setVehiclePhotoSkipped(true);
+    advance("power");
+  }
+
+  function skipPower() {
+    setPowerPs("");
+    setTorqueNm("");
+    setDisplacementCc("");
+    setAccel0To100Sec("");
+    setAccel100To200Sec("");
+    setVmaxKmh("");
+    setDrivetrain("");
+    setFuelType("");
+    advance("buildPersonality");
+  }
+
+  function skipBuildPersonality() {
+    setBuildPersonalityTags([]);
+    advance("preferences");
+  }
+
+  function skipPreferences() {
+    setPrimaryGoal(null);
+    setError(null);
+    continueAfterPreferences();
+  }
+
   function selectBuildPainPoint(pain: ZeloxBuildPainPoint) {
     setBuildPainPoint(pain);
     writeBuildPainPoint(pain);
@@ -196,7 +239,10 @@ export function ClaimFlow({
 
   function validateYear(): string | null {
     const parsedYear = Number.parseInt(year, 10);
-    if (!Number.isFinite(parsedYear) || parsedYear < 1900 || parsedYear > 2100) {
+    if (
+      !yearSkipped &&
+      (!Number.isFinite(parsedYear) || parsedYear < 1900 || parsedYear > 2100)
+    ) {
       return "Baujahr muss zwischen 1900 und 2100 liegen.";
     }
     const trimmedVin = vin.trim();
@@ -248,6 +294,9 @@ export function ClaimFlow({
     buildPersonalityTags:
       buildPersonalityTags.length > 0 ? buildPersonalityTags : undefined,
   };
+
+  /** Empty string = skipped → server stores `null`. */
+  const submittedYear = yearSkipped ? "" : year;
 
   const ownerNamePayload = name.trim()
     ? { name: name.trim() }
@@ -318,7 +367,7 @@ export function ClaimFlow({
     return {
       make,
       model,
-      year,
+      year: submittedYear,
       vin: vin.trim() || undefined,
       techSpecs: techSpecsPayload,
       name: name.trim() || undefined,
@@ -394,7 +443,7 @@ export function ClaimFlow({
         const vehicleInput = {
           make,
           model,
-          year,
+          year: submittedYear,
           vin: vin.trim() || undefined,
           techSpecs: techSpecsPayload,
           ...accountPayload,
@@ -534,6 +583,14 @@ export function ClaimFlow({
               >
                 Zurück
               </button>
+              <button
+                type="button"
+                className="claim-skip"
+                onClick={skipPainPoint}
+                disabled={pending}
+              >
+                {getOnboardingStep("painPoint").skipLabel}
+              </button>
             </div>
           </ClaimWizardPanel>
         ) : null}
@@ -575,26 +632,51 @@ export function ClaimFlow({
                   required
                 />
               </div>
-              <ClaimYearPickerField
-                id="claim-year"
-                label="Baujahr"
-                value={year}
-                onChange={setYear}
-              />
+              {yearSkipped ? (
+                <div className="grid gap-1.5">
+                  <p className="claim-section-label">
+                    {onboardingFieldLabel("year")}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Wird später ergänzt.{" "}
+                    <button
+                      type="button"
+                      className="claim-skip inline p-0"
+                      onClick={() => setYearSkipped(false)}
+                    >
+                      Doch angeben
+                    </button>
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-1">
+                  <ClaimYearPickerField
+                    id="claim-year"
+                    label={onboardingFieldLabel("year")}
+                    value={year}
+                    onChange={setYear}
+                  />
+                  <button
+                    type="button"
+                    className="claim-skip"
+                    onClick={() => setYearSkipped(true)}
+                  >
+                    Baujahr später ergänzen
+                  </button>
+                </div>
+              )}
               <ClaimField
                 id="claim-vin"
-                label="VIN (optional)"
+                label={onboardingFieldLabel("vin")}
                 value={vin}
                 onChange={setVin}
                 placeholder="Fahrgestellnummer"
               />
-              <ClaimSlideActions
+              <OnboardingStepFooter
+                stepId="makeModel"
                 error={error}
                 pending={pending}
                 onBack={goBack}
-                submitLabel="Weiter"
-                submitIcon="next"
-                showBack
               />
             </form>
           </ClaimWizardPanel>
@@ -604,7 +686,7 @@ export function ClaimFlow({
           <ClaimWizardPanel
             kicker={stepKicker("vehiclePhoto")}
             title="Look & Sound"
-            copy="Foto und Motorsound für deinen Showcase. Beides optional."
+            copy="Foto und Motorsound für deinen Showcase."
           >
             <form
               className="mt-6 grid w-full gap-5"
@@ -635,15 +717,12 @@ export function ClaimFlow({
                   disabled={pending}
                 />
               </div>
-              <ClaimSlideActions
+              <OnboardingStepFooter
+                stepId="vehiclePhoto"
                 error={error}
                 pending={pending}
                 onBack={goBack}
-                submitLabel={
-                  vehiclePhotoFile || engineSound ? "Weiter" : "Überspringen"
-                }
-                submitIcon="next"
-                showBack
+                onSkip={skipVehiclePhoto}
               />
             </form>
           </ClaimWizardPanel>
@@ -653,7 +732,7 @@ export function ClaimFlow({
           <ClaimWizardPanel
             kicker={stepKicker("power")}
             title="Leistung & Antrieb"
-            copy="Optional. Die Karte oben füllt sich live."
+            copy="Die Karte oben füllt sich live."
           >
             <form
               className="mt-6 grid w-full gap-4"
@@ -740,13 +819,12 @@ export function ClaimFlow({
                   />
                 </div>
               </details>
-              <ClaimSlideActions
+              <OnboardingStepFooter
+                stepId="power"
                 error={error}
                 pending={pending}
                 onBack={goBack}
-                submitLabel="Weiter"
-                submitIcon="next"
-                showBack
+                onSkip={skipPower}
               />
             </form>
           </ClaimWizardPanel>
@@ -770,13 +848,12 @@ export function ClaimFlow({
                 selected={buildPersonalityTags}
                 onChange={setBuildPersonalityTags}
               />
-              <ClaimSlideActions
+              <OnboardingStepFooter
+                stepId="buildPersonality"
                 error={error}
                 pending={pending}
                 onBack={goBack}
-                submitLabel="Weiter"
-                submitIcon="next"
-                showBack
+                onSkip={skipBuildPersonality}
               />
             </form>
           </ClaimWizardPanel>
@@ -805,10 +882,12 @@ export function ClaimFlow({
                 selected={primaryGoal}
                 onSelect={setPrimaryGoal}
               />
-              <ClaimSlideActions
+              <OnboardingStepFooter
+                stepId="preferences"
                 error={error}
                 pending={pending}
                 onBack={goBack}
+                onSkip={skipPreferences}
                 submitLabel={
                   includeProfileName || needsAccount
                     ? "Weiter"
@@ -817,7 +896,6 @@ export function ClaimFlow({
                 submitIcon={
                   includeProfileName || needsAccount ? "next" : "check"
                 }
-                showBack
               />
             </form>
           </ClaimWizardPanel>
@@ -867,7 +945,7 @@ export function ClaimFlow({
           <ClaimWizardPanel
             kicker="Fast geschafft"
             title="Konto anlegen"
-            copy="Du gehörst gleich zur ZeloxTag-Community. Damit bleiben Fahrzeug und Dokumente sicher mit dir verknüpft."
+            copy="Du gehörst gleich zur Community von Zelox Tag. Damit bleiben Fahrzeug und Dokumente sicher mit dir verknüpft."
           >
             <form
               className="mt-6 grid w-full gap-4"

@@ -48,6 +48,7 @@ import { detectInvoiceTableFormat, shouldMergeContinuationLineItems, shouldReali
 import { mergeContinuationInvoiceLineItems, realignShiftedInvoiceLineItems } from "@/lib/ocr/invoice-line-item-alignment";
 import { mergeLayoutAndLlmLineItems } from "@/lib/ocr/invoice-line-items-from-layout";
 import { sectionOcrMatchesFooterNet, resolveWorkshopLineItems } from "@/lib/ocr/invoice-workshop-sections";
+import { extractPlausibleVin } from "@/lib/validations/vin";
 
 /** Higher ceiling — invoice line-item arrays need room. */
 const PARSE_MAX_TOKENS = 3_600;
@@ -476,6 +477,7 @@ export class InvoiceParseService {
       lineItems,
       amount: preferAmount(normalized.amount, plainText, lineItems),
       mileageKm: preferMileageKm(normalized.mileageKm, plainText),
+      vehicleVin: normalized.vehicleVin ?? extractPlausibleVin(plainText),
     };
   }
 

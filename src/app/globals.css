@@ -1542,6 +1542,27 @@ a.claim-cta {
   opacity: 0.55;
 }
 
+/** Secondary „Schritt überspringen“ / „Später ergänzen“ in the onboarding footer. */
+.claim-skip {
+  justify-self: center;
+  border-radius: var(--vd-radius-control);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--vd-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--vd-muted) 45%, transparent);
+}
+
+.claim-skip:hover {
+  color: var(--vd-text);
+}
+
+.claim-skip:disabled {
+  opacity: 0.55;
+}
+
 /** Scan compose dropzone (Rechnung scannen, Kamera, PDF). */
 .vd-scan-dropzone {
   border-radius: 1.35rem;

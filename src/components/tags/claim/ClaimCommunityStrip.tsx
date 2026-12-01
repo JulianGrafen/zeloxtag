@@ -4,7 +4,7 @@ import { CLAIM_INTRO_PILLARS } from "./claim-intro-copy";
 
 export function ClaimCommunityStrip({
   items = CLAIM_INTRO_PILLARS,
-  ariaLabel = "Das bringt dir ZeloxTag",
+  ariaLabel = "Das bringt dir Zelox Tag",
 }: {
   items?: readonly string[];
   ariaLabel?: string;
