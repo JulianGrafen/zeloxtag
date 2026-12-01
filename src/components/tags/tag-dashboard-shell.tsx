@@ -244,7 +244,7 @@ export function TagDashboardShell({
   freeInvoiceScanRemaining = 0,
   freeAbeScanRemaining = 0,
   freeFuelScanRemaining = 0,
-  showFreeScanWelcome = false,
+  showFreeScanWelcome: showFreeScanWelcomeParam = false,
   forceScanPaywall = false,
   showOperatorMinter = false,
   accountDeletionGraceEndsAt = null,
@@ -261,6 +261,15 @@ export function TagDashboardShell({
   tagShopUserEmail = null,
   timelineEvents,
 }: TagDashboardShellProps) {
+  /**
+   * Post-save upsell (`?freeScanWelcome=1`) only once every complimentary
+   * invoice + ABE scan is used — otherwise users with scans left hit a paywall.
+   */
+  const showFreeScanWelcome =
+    showFreeScanWelcomeParam &&
+    !membershipActive &&
+    freeInvoiceScanRemaining <= 0 &&
+    freeAbeScanRemaining <= 0;
   const canWrite = isOwner || isContributor;
   const role = isOwner ? "owner" : "contributor";
   const demoShowcase = isDemoActiveTag(tagUuid);

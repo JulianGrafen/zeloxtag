@@ -65,7 +65,8 @@ function ScanTile({
   option: ScanTypeDefinition;
   onSelect: (type: ScanType) => void;
   suggested?: boolean;
-  freeScan?: boolean;
+  /** Remaining complimentary scans for this type (0 = no badge). */
+  freeScan?: number;
 }) {
   const Icon = SCAN_ICONS[option.id];
   return (
@@ -92,9 +93,9 @@ function ScanTile({
               Vorschlag
             </span>
           ) : null}
-          {freeScan ? (
+          {freeScan && freeScan > 0 ? (
             <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-white">
-              1× gratis
+              {freeScan}× gratis
             </span>
           ) : null}
         </span>
@@ -172,8 +173,11 @@ export function ScanTypePicker({
             onSelect={onSelect}
             suggested={suggestedType === option.id}
             freeScan={
-              (showInvoiceFreeHint && isInvoiceFamilyScanType(option.id)) ||
-              (showAbeFreeHint && isComplimentaryAbeScanType(option.id))
+              isInvoiceFamilyScanType(option.id)
+                ? freeInvoiceScanRemaining
+                : isComplimentaryAbeScanType(option.id)
+                  ? freeAbeScanRemaining
+                  : 0
             }
           />
         ))}

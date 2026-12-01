@@ -330,7 +330,7 @@ export function TagDashboardView({
                 ? `${belegeLabel(invoiceCount)} · Kostenübersicht`
                 : belegeLabel(invoiceCount)
               : !cloudUnlocked && freeInvoiceScanRemaining > 0
-                ? "1× KI-Scan gratis"
+                ? `${freeInvoiceScanRemaining}× KI-Scan gratis`
                 : "Leer",
         },
       };
@@ -346,7 +346,7 @@ export function TagDashboardView({
             abeCount > 0
               ? dokumenteLabel(abeCount)
               : !cloudUnlocked && freeAbeScanRemaining > 0
-                ? "1× KI-Scan gratis"
+                ? `${freeAbeScanRemaining}× KI-Scan gratis`
                 : "Scannen",
         },
       };

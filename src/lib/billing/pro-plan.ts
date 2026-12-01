@@ -55,7 +55,7 @@ export const PRO_PAYWALL_MODAL_SUBLINE = PRO_PLAN_CHECKOUT_SUBLINE;
 /** Modal hero — former subline; glove-compartment line stays on inline/section paywalls. */
 export const PRO_PAYWALL_MODAL_HEADLINE = PRO_PLAN_CHECKOUT_SUBLINE;
 export const PRO_PAYWALL_FREE_SCAN_EXHAUSTED_KICKER =
-  "Dein Gratis-Scan ist verbraucht";
+  "Deine Gratis-Scans sind verbraucht";
 export const PRO_PAYWALL_STICKY_MICROCOPY = PRO_TRIAL_NO_COMMITMENT;
 export const PRO_PAYWALL_MODAL_MICROCOPY = "Jederzeit kündbar";
 export const PRO_PAYWALL_DISMISS_LABEL = "Mit ZeloxTag Free fortfahren";

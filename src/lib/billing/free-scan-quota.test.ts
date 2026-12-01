@@ -23,7 +23,7 @@ describe("free scan paywall copy", () => {
 
   it("uses exhausted copy after the free scans", () => {
     expect(paywallTitle(FEATURE.SCAN_AI_RECEIPT, "free_scan_exhausted")).toBe(
-      "Dein Gratis-Scan ist verbraucht",
+      "Deine Gratis-Scans sind verbraucht",
     );
     expect(
       paywallBody(FEATURE.SCAN_AI_RECEIPT, "free_scan_exhausted"),

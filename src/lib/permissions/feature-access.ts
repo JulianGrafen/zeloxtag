@@ -113,7 +113,7 @@ export function paywallTitle(
   switch (feature) {
     case FEATURE.SCAN_AI_RECEIPT:
       if (variant === "free_scan_exhausted") {
-        return "Dein Gratis-Scan ist verbraucht";
+        return "Deine Gratis-Scans sind verbraucht";
       }
       return "KI-Scan ist Teil von Pro";
     case FEATURE.GENERATE_EXPOSE:
