@@ -5,6 +5,10 @@ import {
   FREE_AI_ABE_SCAN_LIMIT,
   FREE_AI_INVOICE_SCAN_LIMIT,
 } from "@/lib/billing/free-scan-constants";
+import {
+  findPrimaryTagUuidForUser,
+  resolveUserFirstName,
+} from "@/lib/email/recipient-context";
 import { isResendConfigured, sendTransactionalEmail } from "@/lib/email/resend";
 import { resolvePublicSiteOrigin } from "@/lib/site-origin";
 import { createAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
@@ -30,57 +34,9 @@ function siteOrigin(): string {
   return resolvePublicSiteOrigin();
 }
 
-async function resolveUserFirstName(userId: string): Promise<string | null> {
-  const admin = createAdminClient();
-  const { data, error } = await admin.auth.admin.getUserById(userId);
-  if (error || !data.user) return null;
-
-  const rawName =
-    typeof data.user.user_metadata?.name === "string"
-      ? data.user.user_metadata.name.trim()
-      : typeof data.user.user_metadata?.full_name === "string"
-        ? data.user.user_metadata.full_name.trim()
-        : null;
-  if (!rawName) return null;
-
-  const first = rawName.split(/\s+/)[0]?.trim();
-  return first || null;
-}
-
 async function greetingForUser(userId: string): Promise<string> {
   const firstName = await resolveUserFirstName(userId);
   return firstName ? `Hey ${firstName},` : "Hey,";
-}
-
-async function findPrimaryTagUuidForUser(userId: string): Promise<string | null> {
-  const admin = createAdminClient();
-  const { data: vehicles, error: vehicleError } = await admin
-    .from("vehicles")
-    .select("id")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true })
-    .limit(5);
-
-  if (vehicleError) {
-    console.error("[pro-trial-reminders] vehicle lookup failed", vehicleError.message);
-    return null;
-  }
-
-  for (const vehicle of vehicles ?? []) {
-    const vehicleId = typeof vehicle.id === "string" ? vehicle.id : null;
-    if (!vehicleId) continue;
-    const { data: tag, error: tagError } = await admin
-      .from("tags")
-      .select("uuid")
-      .eq("vehicle_id", vehicleId)
-      .eq("status", "active")
-      .order("created_at", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (tagError) continue;
-    if (typeof tag?.uuid === "string") return tag.uuid;
-  }
-  return null;
 }
 
 async function reserveReminderSend(

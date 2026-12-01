@@ -14,6 +14,7 @@ import { enforceRateLimit } from "@/lib/security/api-guard";
 import { hardenCookieOptions } from "@/lib/security/cookie-options";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createRouteHandlerClient } from "@/lib/supabase/route";
+import { triggerWelcomeEmail } from "@/lib/email/onboarding-sequence";
 
 function mapAuthCallbackError(message: string): string {
   const lower = message.toLowerCase();
@@ -89,6 +90,9 @@ export async function GET(request: NextRequest) {
 
   const userId = data.user?.id ?? data.session?.user?.id;
   if (userId) {
+    // Email-confirm + OAuth signups land here. Non-blocking; only fires for
+    // fresh signups (48h window, once per user).
+    triggerWelcomeEmail(userId);
     if (!isGenericPostLoginNext(next)) {
       const insiderPath = await resolveInsiderVehiclePath(next, userId);
       if (insiderPath) {

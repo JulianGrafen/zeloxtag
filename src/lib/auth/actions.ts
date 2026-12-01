@@ -13,6 +13,7 @@ import {
   CONFIRM_EMAIL_MESSAGE,
   registerAccountWithConfirmation,
 } from "@/lib/auth/signup-confirmation";
+import { triggerWelcomeEmail } from "@/lib/email/onboarding-sequence";
 import { isResendConfigured, sendMagicLinkEmail, sendPasswordResetEmail } from "@/lib/email/resend";
 import {
   authClientKeyFromHeaders,
@@ -182,10 +183,16 @@ export async function signUpWithPassword(
   }
 
   if (result.status === "confirm_email") {
+    // Welcome mail is sent after inbox confirmation (/auth/confirm, /auth/callback).
     return {
       status: "confirm_email",
       message: result.message,
     };
+  }
+
+  if (result.created) {
+    // Instant session (confirmation disabled) — non-blocking welcome mail.
+    triggerWelcomeEmail(result.userId);
   }
 
   const supabase = await createClient();

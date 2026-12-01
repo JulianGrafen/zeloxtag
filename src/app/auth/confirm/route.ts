@@ -12,6 +12,7 @@ import { enforceRateLimit } from "@/lib/security/api-guard";
 import { hardenCookieOptions } from "@/lib/security/cookie-options";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { createRouteHandlerClient } from "@/lib/supabase/route";
+import { triggerWelcomeEmail } from "@/lib/email/onboarding-sequence";
 
 const ALLOWED_TYPES = new Set<EmailOtpType>([
   "recovery",
@@ -106,6 +107,10 @@ export async function GET(request: NextRequest) {
   };
 
   const userId = data.user?.id ?? data.session?.user?.id;
+  if (userId && typeRaw !== "recovery") {
+    // Non-blocking; only fires for fresh signups (48h window, once per user).
+    triggerWelcomeEmail(userId);
+  }
   if (userId) {
     try {
       const claimResult = await completePendingClaimForUser(userId);

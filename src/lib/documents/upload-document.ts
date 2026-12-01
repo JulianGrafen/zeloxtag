@@ -15,6 +15,7 @@ import {
   validateFreeScanSession,
 } from "@/lib/billing/free-scan-quota";
 import { userHasActiveMembership } from "@/lib/billing/membership-store";
+import { triggerFirstScanOfferEmail } from "@/lib/email/onboarding-sequence";
 import { FEATURE } from "@/lib/permissions/feature-access";
 import { featureDeniedToForbidden } from "@/lib/permissions/feature-gate-result";
 import type { FeatureForbiddenResult } from "@/lib/permissions/feature-gate-result";
@@ -585,6 +586,12 @@ export async function uploadDocument(
     } else if (isComplimentaryAbeUpload(typeRaw, approvalFields)) {
       freeScanConsumed = await consumeFreeAbeScan(ownerUserId);
     }
+  }
+
+  if (freeScanConsumed) {
+    // A free KI scan was stored → first-scan upgrade offer (non-blocking;
+    // rules skip Pro users and anyone past their first few documents).
+    triggerFirstScanOfferEmail(ownerUserId);
   }
 
   return { status: "uploaded", document, tagUuid, freeScanConsumed };

@@ -1,5 +1,6 @@
 import { loginGateHref } from "@/lib/auth/login-gate-url";
 import { AUFLAGEN_KUERZEL_IMAGE_API_PATH } from "@/lib/documents/constants";
+import { UNSUBSCRIBE_API_PATH } from "@/lib/email/unsubscribe-path";
 import { MOCK_TAG_UUIDS } from "@/lib/tags/mock-tags";
 import { isDemoActiveTag } from "@/lib/tags/demo-showcase";
 import {
@@ -50,7 +51,11 @@ const PROTECTED_API_PREFIXES = ["/api/protected"];
  * Public GET APIs — shared reference media only.
  * Document bytes (`/api/documents/file`) stay session-gated (fail closed).
  */
-const PUBLIC_API_GET = new Set<string>([AUFLAGEN_KUERZEL_IMAGE_API_PATH]);
+const PUBLIC_API_GET = new Set<string>([
+  AUFLAGEN_KUERZEL_IMAGE_API_PATH,
+  // HMAC-token gated; renders the unsubscribe confirmation (no state change).
+  UNSUBSCRIBE_API_PATH,
+]);
 
 /** COEP-safe vehicle imagery — no session required (digital twin surface). */
 const PUBLIC_API_GET_PREFIXES = [
@@ -79,6 +84,8 @@ const PUBLIC_API_POST = new Set<string>([
   STRIPE_WEBHOOK_API_PATH,
   REVENUECAT_WEBHOOK_API_PATH,
   "/api/public/swipe",
+  // RFC 8058 one-click unsubscribe — session-less by design, HMAC-token gated.
+  UNSUBSCRIBE_API_PATH,
 ]);
 
 export function isPublicPath(pathname: string): boolean {
