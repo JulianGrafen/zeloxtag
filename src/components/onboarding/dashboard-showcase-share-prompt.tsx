@@ -4,9 +4,12 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { Check, Copy, X } from "lucide-react";
 
 import { ensureOnboardingShowcasePublished } from "@/actions/ensure-onboarding-showcase-published";
+import { loadOnboardingShowcasePreview } from "@/actions/load-onboarding-showcase-preview";
+import { ShowcaseLivePreview } from "@/components/onboarding/showcase-live-preview";
 import { ShareableSpecCard } from "@/components/shareable-spec-card";
 import { PressableButton } from "@/components/vehicle-dashboard/Pressable";
 import { buildOwnerShareableBuildData } from "@/lib/showcase/build-owner-shareable-build-data";
+import type { PublicShowcasePayload } from "@/lib/vehicles/public-showcase-data";
 import type { Document, Vehicle } from "@/types/database";
 
 type DashboardShowcaseSharePromptProps = {
@@ -27,6 +30,8 @@ export function DashboardShowcaseSharePrompt({
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [preview, setPreview] = useState<PublicShowcasePayload | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const shareCardData = useMemo(
@@ -38,6 +43,8 @@ export function DashboardShowcaseSharePrompt({
     if (!open) return;
     setError(null);
     setCopied(false);
+    setPreview(null);
+    setPreviewFailed(false);
     startTransition(async () => {
       const result = await ensureOnboardingShowcasePublished({
         vehicleId: vehicle.id,
@@ -49,6 +56,16 @@ export function DashboardShowcaseSharePrompt({
         return;
       }
       setShareUrl(result.shareUrl);
+
+      const previewResult = await loadOnboardingShowcasePreview({
+        vehicleId: vehicle.id,
+        publicSlug: result.publicSlug,
+      });
+      if (previewResult.status === "ok") {
+        setPreview(previewResult.payload);
+      } else {
+        setPreviewFailed(true);
+      }
     });
   }, [open, vehicle.id, tagUuid]);
 
@@ -103,7 +120,7 @@ export function DashboardShowcaseSharePrompt({
           </p>
 
           <div className="mt-4 space-y-2">
-            {pending ? (
+            {pending && !shareUrl ? (
               <p className="text-[0.8rem] text-[color:var(--vd-muted)]">
                 Showcase-Link wird vorbereitet…
               </p>
@@ -125,7 +142,7 @@ export function DashboardShowcaseSharePrompt({
               <PressableButton
                 type="button"
                 variant="button"
-                disabled={!shareUrl || pending}
+                disabled={!shareUrl}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[color:var(--vd-border)] bg-white px-4 py-2.5 text-[0.88rem] font-semibold text-black disabled:opacity-50"
                 onClick={copyLink}
               >
@@ -139,7 +156,11 @@ export function DashboardShowcaseSharePrompt({
             </div>
           </div>
 
-          {shareCardData ? (
+          {!error && !previewFailed ? (
+            <div className="mt-5">
+              <ShowcaseLivePreview payload={preview} shareUrl={shareUrl} />
+            </div>
+          ) : shareCardData ? (
             <div className="mt-4 flex justify-center overflow-hidden rounded-xl border border-[color:var(--vd-border)] bg-black/40 p-2">
               <ShareableSpecCard
                 data={shareCardData}
